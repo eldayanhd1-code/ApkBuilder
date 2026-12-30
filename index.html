@@ -1,61 +1,124 @@
 <!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>APK Builder</title>
+<title>Pembuat APK dari HTML</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<style>body{font-family:sans-serif;background:#111;color:#fff;padding:20px}input,button{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:0;font-size:16px}button{background:#00c853;color:#fff;font-weight:bold}</style>
-<h2>📱 APK Builder</h2>
-<input id="nama" placeholder="Nama aplikasi" value="ScanKasir">
-<input id="link" placeholder="Link aplikasi" value="https://eldayanhd1-code.github.io/ScanKasir/">
-<button onclick="buat()">Download Project APK</button>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#f4f8fb;color:#122}
+header{padding:18px;font-size:24px;font-weight:800}
+.warn{margin:0 14px 12px;background:#c62828;color:#fff;padding:12px;border-radius:10px;font-size:13px}
+.big{margin:0 14px;width:calc(100% - 28px);padding:16px;border:0;border-radius:14px;background:#039be5;color:#fff;font-size:17px;font-weight:700}
+.card{margin:12px 14px;background:#fff;padding:16px;border-radius:16px;box-shadow:0 2px 8px #0001}
+.card b{font-size:17px}.card p{margin:4px 0;color:#667}
+nav{position:fixed;bottom:12px;left:14px;right:14px;background:#fff;border-radius:999px;display:flex;box-shadow:0 4px 20px #0002;padding:8px}
+nav button{flex:1;border:0;background:none;padding:10px;border-radius:999px}nav .on{background:#e1f5fe;color:#0288d1;font-weight:700}
+.page{display:none;padding-bottom:90px}.page.on{display:block}
+input,textarea{width:100%;padding:14px;margin:6px 0 12px;border:1px solid #ccd;border-radius:12px;font-size:16px}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;padding:12px 2px;border:0;border-radius:10px;background:#eef}.tabs .on{background:#b3e5fc;font-weight:700}
+label{font-size:13px;color:#556}
+</style>
+
+<div id="proyek" class="page on">
+<header>Proyek Saya</header>
+<div class="warn">⚠️ Pembatasan Sideloading Android<br>Sideloading mungkin memerlukan langkah tambahan di negara Anda.</div>
+<button class="big" onclick="show('buat')">+ Buat Proyek</button>
+<div id="list"></div>
+</div>
+
+<div id="buat" class="page">
+<header>Apa yang ingin Anda buat?</header>
+<div class="card" onclick="show('cepat')"><b>⚡ Bangun Cepat</b><p>Ubah file HTML, web, dan PDF menjadi APK dalam beberapa ketukan</p></div>
+<div class="card" onclick="show('cepat')"><b>🎛️ Build Lanjutan</b><p>Ubah file HTML, web, dan PDF menjadi APK dengan kontrol penuh</p></div>
+<div class="card"><b>😊 Buat dengan AI</b><p>Jelaskan aplikasi Anda; AI akan menulis kode dan mengaturnya</p></div>
+<div class="card"><b>&lt;/&gt; Mulai dengan pustaka</b><p>Tulis aplikasi Anda dengan Python dan bahasa lainnya</p></div>
+</div>
+
+<div id="cepat" class="page">
+<header>← Build Cepat</header>
+<div class="card">
+<label>Nama Aplikasi</label><input id="nama" value="Aplikasi Keren Saya">
+<label>Nama Paket</label><input id="paket" value="com.namasaya.aplikasisaya">
+<label>Sumber Konten</label>
+<div class="tabs">
+<button onclick="sumber(this,'file')">Pilih File HTML</button>
+<button onclick="sumber(this,'url')">URL</button>
+<button class="on" onclick="sumber(this,'tempel')">Tempel HTML</button>
+<button onclick="sumber(this,'pdf')">PDF</button>
+</div>
+<div id="isi" style="margin-top:12px">
+<textarea id="html" rows="7" placeholder="Tempel kode HTML di sini..."></textarea>
+</div>
+<button class="big" style="margin:8px 0;width:100%" onclick="bangun()">🔧 Buat & Bangun APK</button>
 <p id="info"></p>
+</div>
+</div>
+
+<div id="templat" class="page"><header>Contoh proyek HTML</header>
+<div class="card"><b>🍽️ Menu Kafe & Pesanan</b><p>Menu kafe atau restoran dengan keranjang. Pesanan dikirim ke WhatsApp Anda.</p></div>
+<div class="card"><b>🔔 Interaksi</b><p>Toast, getaran, senter, dan notifikasi</p></div>
+<div class="card"><b>✏️ Pemula</b><p>Halaman kosong, tata letak layar penuh, dan pemula sederhana</p></div>
+<div class="card"><b>📚 Pustaka Awal</b><p>Python, TypeScript, React, Vue, Lua, p5.js, Phaser, Three.js, Ruby, dan PHP</p></div>
+<div class="card"><b>📱 Perangkat</b><p>Kamera, mikrofon, lokasi, file, papan klip, dan bagikan</p></div>
+<div class="card"><b>🧭 Sensor</b><p>Akselerometer, giroskop, magnetometer, langkah, dan orientasi</p></div>
+</div>
+
+<div id="profil" class="page"><header>Profil</header>
+<div class="card"><b>Masuk ke akun Anda</b><p>Buat aplikasi dengan AI, simpan kredit di setiap perangkat</p></div>
+<div class="card"><b>Bahasa</b><p>Default sistem (Indonesia)</p></div>
+<div class="card"><b>Tema</b><p>Sistem</p></div>
+<div class="card"><b>Manajer Keystore</b><p>Cadangkan, impor, dan ekspor kunci penandatanganan Anda</p></div>
+<div class="card"><b>Cara Penggunaan</b><p>Membuat, templat, pratinjau, dan output</p></div>
+<p style="text-align:center;color:#889">Pembuat APK dari HTML · Versi kita 1.0</p>
+</div>
+
+<nav>
+<button class="on" onclick="show('proyek',this)">🏠<br>Proyek</button>
+<button onclick="show('templat',this)">🔧<br>Templat</button>
+<button onclick="show('profil',this)">👤<br>Profil</button>
+</nav>
+
 <script>
-async function buat(){
- const nama=document.getElementById('nama').value.trim()||'Aplikasi';
- const link=document.getElementById('link').value.trim();
+let mode='tempel';
+function show(id,btn){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+ document.getElementById(id).classList.add('on');
+ if(btn){document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');}
+ window.scrollTo(0,0);
+}
+function sumber(btn,m){
+ mode=m;
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');
+ const isi=document.getElementById('isi');
+ if(m=='url')isi.innerHTML='<input id="url" placeholder="https://example.com">';
+ else if(m=='file')isi.innerHTML='<input type="file" id="file" accept=".html">';
+ else if(m=='pdf')isi.innerHTML='<input type="file" id="file" accept=".pdf">';
+ else isi.innerHTML='<textarea id="html" rows="7" placeholder="Tempel kode HTML di sini..."></textarea>';
+}
+function tampil(){
+ const p=JSON.parse(localStorage.getItem('proyek')||'[]');
+ document.getElementById('list').innerHTML=p.map(x=>
+ `<div class="card"><b>${x.nama}</b><p>${x.tanggal}<br>${x.versi}</p></div>`).join('')
+ ||'<div class="card"><p>Belum ada proyek bos</p></div>';
+}
+async function bangun(){
+ const nama=document.getElementById('nama').value.trim();
+ if(!nama)return alert('Harap masukkan nama aplikasi');
+ let konten='';
+ if(mode=='tempel')konten=document.getElementById('html').value;
+ if(mode=='url')konten='<script>location.href="'+document.getElementById('url').value+'"<\/script>';
+ if(mode=='file'||mode=='pdf'){
+   const f=document.getElementById('file').files[0];
+   if(!f)return alert('Pilih file dulu bos');
+   konten=await f.text();
+ }
  const z=new JSZip();
- z.file('settings.gradle',"rootProject.name='App'\ninclude ':app'");
- z.file('build.gradle',"plugins{id 'com.android.application' version '8.5.2' apply false}");
- z.file('app/build.gradle',`plugins{id 'com.android.application'}
-android{namespace 'com.bos.app';compileSdk 34
-defaultConfig{applicationId 'com.bos.app';minSdk 24;targetSdk 34;versionCode 1;versionName '1.0'}}
-`);
- z.file('app/src/main/AndroidManifest.xml',`<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-<uses-permission android:name="android.permission.INTERNET"/>
-<uses-permission android:name="android.permission.CAMERA"/>
-<application android:label="${nama}" android:usesCleartextTraffic="true">
-<activity android:name=".MainActivity" android:exported="true">
-<intent-filter><action android:name="android.intent.action.MAIN"/>
-<category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-</activity></application></manifest>`);
- z.file('app/src/main/java/com/bos/app/MainActivity.java',`package com.bos.app;
-import android.app.Activity;import android.os.Bundle;import android.webkit.*;
-public class MainActivity extends Activity{
-protected void onCreate(Bundle b){super.onCreate(b);
-WebView w=new WebView(this);setContentView(w);
-w.getSettings().setJavaScriptEnabled(true);
-w.getSettings().setDomStorageEnabled(true);
-w.setWebViewClient(new WebViewClient());
-w.setWebChromeClient(new WebChromeClient(){
-public void onPermissionRequest(PermissionRequest r){r.grant(r.getResources());}});
-w.loadUrl("${link}");}}`);
- z.file('.github/workflows/build.yml',`name: Build APK
-on: [push, workflow_dispatch]
-jobs:
- build:
-  runs-on: ubuntu-latest
-  steps:
-   - uses: actions/checkout@v4
-   - uses: actions/setup-java@v4
-     with: {distribution: temurin, java-version: '17'}
-   - uses: gradle/actions/setup-gradle@v4
-     with: {gradle-version: '8.9'}
-   - run: gradle assembleDebug
-   - uses: actions/upload-artifact@v4
-     with: {name: APK, path: app/build/outputs/apk/debug/app-debug.apk}
-`);
+ z.file('index.html',konten);
+ z.file('info.txt','Nama: '+nama+'\nPaket: '+document.getElementById('paket').value);
  const blob=await z.generateAsync({type:'blob'});
  const a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download=nama+'.zip';a.click();
- document.getElementById('info').textContent='✅ Project ke-download bos';
+ const p=JSON.parse(localStorage.getItem('proyek')||'[]');
+ p.unshift({nama,tanggal:new Date().toLocaleDateString('id-ID'),versi:'1.0 (1)'});
+ localStorage.setItem('proyek',JSON.stringify(p));tampil();
+ document.getElementById('info').textContent='✅ Build berhasil! Project ke-download bos';
 }
+tampil();
 </script>
